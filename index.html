@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>農曆新年五子棋 - 線上對戰</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 農曆新年裝飾 - 燈籠 -->
+    <div class="lantern lantern-left">
+        <div class="lantern-body">
+            <div class="lantern-top"></div>
+            <div class="lantern-middle"></div>
+            <div class="lantern-bottom"></div>
+            <div class="lantern-tassel"></div>
+        </div>
+    </div>
+    <div class="lantern lantern-right">
+        <div class="lantern-body">
+            <div class="lantern-top"></div>
+            <div class="lantern-middle"></div>
+            <div class="lantern-bottom"></div>
+            <div class="lantern-tassel"></div>
+        </div>
+    </div>
+
+    <!-- 紅包飄落動畫容器 -->
+    <div class="hongbao-container" id="hongbaoContainer"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 標題 -->
+        <h1 class="title">
+            <span class="title-char">農</span>
+            <span class="title-char">曆</span>
+            <span class="title-char">新</span>
+            <span class="title-char">年</span>
+            <span class="title-char">五</span>
+            <span class="title-char">子</span>
+            <span class="title-char">棋</span>
+        </h1>
+
+        <!-- 開始畫面 -->
+        <div id="startScreen" class="start-screen">
+            <div class="button-group">
+                <button id="createGameBtn" class="btn btn-primary">
+                    創建新遊戲
+                </button>
+                <div id="waitingArea" class="waiting-area" style="display: none;">
+                    <p>等待對手連線中...</p>
+                    <p class="share-link-label">分享此連結給朋友：</p>
+                    <div class="share-link-container">
+                        <input type="text" id="shareLink" readonly>
+                        <button id="copyLinkBtn" class="btn btn-secondary">複製連結</button>
+                    </div>
+                    <p class="room-id">房間ID: <span id="roomId"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 遊戲畫面 -->
+        <div id="gameScreen" class="game-screen" style="display: none;">
+            <!-- 遊戲狀態 -->
+            <div class="game-status">
+                <div class="status-item">
+                    <span class="status-label">連線狀態：</span>
+                    <span id="connectionStatus" class="status-value">連線中...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">當前回合：</span>
+                    <span id="currentTurn" class="status-value">黑子</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">你的棋子：</span>
+                    <span id="playerColor" class="status-value">-</span>
+                </div>
+            </div>
+
+            <!-- 棋盤容器 -->
+            <div class="board-container">
+                <canvas id="gameBoard" width="600" height="600"></canvas>
+            </div>
+
+            <!-- 遊戲控制 -->
+            <div class="game-controls">
+                <button id="restartBtn" class="btn btn-secondary">重新開始</button>
+                <button id="backToMenuBtn" class="btn btn-secondary">返回主選單</button>
+            </div>
+        </div>
+
+        <!-- 勝利訊息 -->
+        <div id="winnerModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="firecracker-animation"></div>
+                <h2 id="winnerText" class="winner-text">恭喜獲勝！</h2>
+                <button id="playAgainBtn" class="btn btn-primary">再玩一局</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 鞭炮裝飾 -->
+    <div class="firecracker firecracker-left">
+        <div class="firecracker-string"></div>
+        <div class="firecracker-body"></div>
+    </div>
+    <div class="firecracker firecracker-right">
+        <div class="firecracker-string"></div>
+        <div class="firecracker-body"></div>
+    </div>
+
+    <!-- 引入 PeerJS -->
+    <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
+    <!-- 引入遊戲邏輯 -->
+    <script src="game.js"></script>
+    <script src="network.js"></script>
+    <script>
+        // 初始化遊戲
+        const game = new Game();
+        const network = new Network(game);
+
+        // 生成紅包飄落動畫
+        function createHongbao() {
+            const container = document.getElementById('hongbaoContainer');
+            const hongbao = document.createElement('div');
+            hongbao.className = 'hongbao';
+            hongbao.style.left = Math.random() * 100 + '%';
+            hongbao.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            hongbao.style.animationDelay = Math.random() * 5 + 's';
+            hongbao.innerHTML = '福';
+            container.appendChild(hongbao);
+
+            // 動畫結束後移除元素
+            setTimeout(() => {
+                hongbao.remove();
+            }, 10000);
+        }
+
+        // 持續生成紅包
+        setInterval(createHongbao, 3000);
+
+        // 初始生成幾個紅包
+        for (let i = 0; i < 3; i++) {
+            setTimeout(createHongbao, i * 1000);
+        }
+    </script>
+</body>
+</html>
